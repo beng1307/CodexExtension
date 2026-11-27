@@ -1,0 +1,60 @@
+{
+  "name": "code-assistent",
+  "displayName": "Code-Assistent",
+  "description": "Inline-Codevorschläge und Erklärungen für markierten Code",
+  "version": "0.0.1",
+  "private": true,
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Programming Languages"],
+  "main": "./out/extension.js",
+  "files": ["out/**/*.js", "README.md"],
+  "activationEvents": ["onStartupFinished"],
+  "scripts": {
+    "compile": "tsc -p .",
+    "vscode:prepublish": "npm run compile"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "codeAssistent.setup", "title": "Einrichten", "category": "Code-Assistent" },
+      { "command": "codeAssistent.explain", "title": "Markierten Code erklären", "category": "Code-Assistent" },
+      { "command": "codeAssistent.setKey", "title": "API-Schlüssel speichern", "category": "Code-Assistent" },
+      { "command": "codeAssistent.clearKey", "title": "API-Schlüssel löschen", "category": "Code-Assistent" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "codeAssistent.explain", "when": "editorHasSelection", "group": "1_modification" }
+      ]
+    },
+    "keybindings": [
+      { "command": "codeAssistent.explain", "key": "ctrl+alt+shift+e", "mac": "cmd+alt+shift+e", "when": "editorTextFocus && editorHasSelection" }
+    ],
+    "configuration": {
+      "title": "Code-Assistent",
+      "properties": {
+        "codeAssistent.endpoint": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Vollständige HTTPS-URL einer Chat-Completions-kompatiblen API. Leer lässt den lokalen Demo-Modus aktiv."
+        },
+        "codeAssistent.model": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Modellkennung des API-Anbieters."
+        },
+        "codeAssistent.inlineEnabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Inline-Vorschläge für diesen Arbeitsbereich oder Ordner aktivieren. Code-Erklärungen können weiterhin manuell aufgerufen werden."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.95.0",
+    "typescript": "~5.9.0"
+  }
+}
