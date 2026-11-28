@@ -56,7 +56,17 @@ async function request(
     throw new Error('Der API-Anbieter hat den Zugriff abgelehnt. Prüfe den Schlüssel und die Modellberechtigung.');
   }
   if (response.status === 429) {
-    throw new Error('Das Anfragelimit des API-Anbieters ist erreicht. Versuche es später erneut.');
+    const result = await response.json().catch(() => undefined) as {
+      error?: { code?: unknown; type?: unknown };
+    } | undefined;
+    const code = [result?.error?.code, result?.error?.type].find(
+      (value): value is string => typeof value === 'string' && /^[a-z0-9_]{1,80}$/i.test(value),
+    );
+    if (code === 'insufficient_quota' || code === 'credit_balance_exhausted') {
+      throw new Error(`Die API meldet ein Guthaben- oder Nutzungslimit (HTTP 429, ${code}). Prüfe die API-Abrechnung der Organisation deines Schlüssels.`);
+    }
+    const detail = code ? `HTTP 429, ${code}` : 'HTTP 429';
+    throw new Error(`Die API hat die Anfrage wegen eines Limits abgelehnt (${detail}).`);
   }
   if (!response.ok) {
     throw new Error(`Der API-Anbieter meldet HTTP ${response.status}. Prüfe Endpunkt und Modell.`);
